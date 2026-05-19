@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NPS Retirement Calculator 🇮🇳</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏦</text></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #f0a500;
+      --gold-light: #ffcc44;
+      --gold-dark: #c07800;
+      --bg: #0d0b1a;
+      --bg2: #13102a;
+      --bg3: rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.08);
+      --text: #f0e6d3;
+      --muted: #8a7a6a;
+      --accent-blue: #6ec6ff;
+      --accent-green: #69f0ae;
+      --accent-purple: #ce93d8;
+      --radius: 16px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 10%, rgba(240,165,0,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(110,198,255,0.05) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 60% at 50% 50%, rgba(19,16,42,1) 0%, #0d0b1a 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+
+    /* Header */
+    header { text-align: center; padding: 3rem 0 2.5rem; }
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid rgba(240,165,0,0.3);
+      padding: 0.3rem 1rem;
+      border-radius: 100px;
+      margin-bottom: 1rem;
+      backdrop-filter: blur(4px);
+    }
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 6vw, 3.8rem);
+      font-weight: 900;
+      line-height: 1.05;
+      color: #fff;
+      margin-bottom: 0.75rem;
+    }
+    h1 span { color: var(--gold); }
+    header p { color: var(--muted); font-size: 1rem; font-weight: 300; }
+
+    /* Card */
+    .card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      backdrop-filter: blur(12px);
+    }
+    .card-title {
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.25rem;
+      font-weight: 600;
+    }
+
+    /* Grid */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
+    @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* Sliders */
+    .param { margin-bottom: 1.1rem; }
+    .param:last-child { margin-bottom: 0; }
+    .param-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.4rem; }
+    .param-label { font-size: 0.82rem; color: #b8a48a; }
+    .param-value { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 2px;
+      background: rgba(255,255,255,0.1);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px rgba(240,165,0,0.5);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+    input[type=range]::-moz-range-thumb {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Hero result */
+    .hero-result {
+      background: linear-gradient(135deg, #c07800, #f0a500, #ffcc44);
+      border-radius: var(--radius);
+      padding: 1.75rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 12px 48px rgba(240,165,0,0.25), 0 0 0 1px rgba(255,255,255,0.1);
+      margin-bottom: 1rem;
+    }
+    .hero-label { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(0,0,0,0.5); margin-bottom: 0.4rem; }
+    .hero-amount { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 6vw, 3rem); font-weight: 900; color: #1a0900; line-height: 1; }
+    .hero-sub { font-size: 0.78rem; color: rgba(0,0,0,0.45); margin-top: 0.4rem; }
+
+    /* Stat rows */
+    .stat-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem 1.1rem;
+      margin-bottom: 0.6rem;
+      transition: border-color 0.2s;
+    }
+    .stat-row:hover { border-color: rgba(240,165,0,0.2); }
+    .stat-label { font-size: 0.8rem; color: var(--muted); }
+    .stat-val { font-size: 0.95rem; font-weight: 700; }
+
+    /* Growth chart */
+    #chart-wrap {
+      position: relative;
+      height: 130px;
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      padding-bottom: 28px;
+      overflow: hidden;
+    }
+    .bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; height: 100%; }
+    .bar-corpus {
+      position: absolute;
+      bottom: 20px;
+      width: 100%;
+      border-radius: 3px 3px 0 0;
+      background: linear-gradient(to top, var(--gold-dark), var(--gold-light));
+      transition: height 0.5s cubic-bezier(0.4,0,0.2,1);
+    }
+    .bar-invested {
+      position: absolute;
+      bottom: 20px;
+      width: 100%;
+      border-radius: 3px 3px 0 0;
+      background: rgba(110,198,255,0.25);
+      transition: height 0.5s cubic-bezier(0.4,0,0.2,1);
+    }
+    .bar-label { position: absolute; bottom: 0; font-size: 0.55rem; color: var(--muted); white-space: nowrap; }
+
+    .chart-legend { display: flex; gap: 1.5rem; font-size: 0.73rem; color: var(--muted); margin-top: 0.75rem; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; margin-right: 4px; vertical-align: middle; }
+
+    /* Multiplier */
+    .multiplier-bar {
+      background: rgba(105,240,174,0.07);
+      border: 1px solid rgba(105,240,174,0.15);
+      border-radius: 10px;
+      padding: 0.75rem 1.1rem;
+      font-size: 0.82rem;
+      color: var(--accent-green);
+      text-align: center;
+      margin-top: 0.6rem;
+    }
+
+    /* NPS info */
+    .info-box {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.4rem;
+      font-size: 0.78rem;
+      color: #6a5f50;
+      line-height: 1.75;
+      margin-top: 1.25rem;
+    }
+    .info-box strong { color: #a09080; }
+
+    /* Tooltip on bars */
+    .bar-group:hover .bar-corpus { filter: brightness(1.2); }
+
+    /* Animations */
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .card { animation: fadeUp 0.5s ease both; }
+    .card:nth-child(2) { animation-delay: 0.1s; }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      font-size: 0.75rem;
+      color: #3a3028;
+    }
+    footer a { color: var(--gold-dark); text-decoration: none; }
+    footer a:hover { color: var(--gold); }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="badge">🇮🇳 National Pension System</div>
+    <h1>NPS Retirement<br /><span>Corpus Calculator</span></h1>
+    <p>Estimate your retirement wealth with monthly SIP in NPS</p>
+  </header>
+
+  <div class="grid-2">
+    <!-- Controls -->
+    <div class="card">
+      <div class="card-title">⚙ Parameters</div>
+
+      <div class="param">
+        <div class="param-header">
+          <span class="param-label">Monthly Investment (₹)</span>
+          <span class="param-value" id="lbl-monthly">₹10,000</span>
+        </div>
+        <input type="range" id="monthly" min="500" max="100000" step="500" value="10000" />
+      </div>
+
+      <div class="param">
+        <div class="param-header">
+          <span class="param-label">Current Age</span>
+          <span class="param-value" id="lbl-start">30 yrs</span>
+        </div>
+        <input type="range" id="startAge" min="18" max="55" step="1" value="30" />
+      </div>
+
+      <div class="param">
+        <div class="param-header">
+          <span class="param-label">Retirement Age</span>
+          <span class="param-value" id="lbl-retire">60 yrs</span>
+        </div>
+        <input type="range" id="retireAge" min="50" max="75" step="1" value="60" />
+      </div>
+
+      <div class="param">
+        <div class="param-header">
+          <span class="param-label">Expected Annual Return</span>
+          <span class="param-value" id="lbl-rate">10%</span>
+        </div>
+        <input type="range" id="rate" min="6" max="15" step="0.5" value="10" />
+      </div>
+
+      <div class="param">
+        <div class="param-header">
+          <span class="param-label">Annuity Purchase %</span>
+          <span class="param-value" id="lbl-annuityPct">40%</span>
+        </div>
+        <input type="range" id="annuityPct" min="40" max="100" step="5" value="40" />
+      </div>
+
+      <div class="param">
+        <div class="param-header">
+          <span class="param-label">Annuity Rate (p.a.)</span>
+          <span class="param-value" id="lbl-annuityRate">6%</span>
+        </div>
+        <input type="range" id="annuityRate" min="4" max="9" step="0.5" value="6" />
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div>
+      <div class="hero-result">
+        <div class="hero-label">Total Corpus at Retirement</div>
+        <div class="hero-amount" id="res-corpus">₹2.27 Cr</div>
+        <div class="hero-sub" id="res-years">After 30 years of investing</div>
+      </div>
+
+      <div class="stat-row">
+        <span class="stat-label">💰 Total Invested</span>
+        <span class="stat-val" style="color:var(--accent-blue)" id="res-invested">₹36 L</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">📈 Total Gains</span>
+        <span class="stat-val" style="color:var(--accent-green)" id="res-gains">₹1.91 Cr</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">🏦 Lump Sum (tax-free)</span>
+        <span class="stat-val" style="color:var(--accent-purple)" id="res-lumpsum">₹1.36 Cr</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">🧾 Monthly Pension</span>
+        <span class="stat-val" style="color:var(--gold)" id="res-pension">₹45,300</span>
+      </div>
+
+      <div class="multiplier-bar" id="res-multiplier">
+        Your money grows <strong>6.3×</strong> — power of compounding over 30 years
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart -->
+  <div class="card">
+    <div class="card-title">📊 Corpus Growth Over Time</div>
+    <div id="chart-wrap"></div>
+    <div class="chart-legend">
+      <span><span class="legend-dot" style="background:var(--gold)"></span>Corpus value</span>
+      <span><span class="legend-dot" style="background:rgba(110,198,255,0.5)"></span>Amount invested</span>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>ℹ️ NPS Rules & Disclaimers:</strong> Minimum 40% of corpus must be used to purchase annuity at retirement (PFRDA regulation). Remaining 60% can be withdrawn as lump sum — completely tax-free. Monthly pension depends on annuity rates offered by empanelled insurance companies. Returns are market-linked and <strong>not guaranteed</strong>. Additional tax deduction of up to ₹50,000 available under Section 80CCD(1B), over and above the ₹1.5L 80C limit. Equity-heavy (Tier 1) portfolio has historically returned 10–12% p.a. Conservative portfolio ~7–8%.
+  </div>
+
+  <footer>
+    <p>Open source · <a href="https://github.com/yourusername/nps-calculator" target="_blank">View on GitHub</a> · Built with ❤️ for Indian investors</p>
+    <p style="margin-top:0.4rem">Not financial advice. Consult a SEBI-registered advisor.</p>
+  </footer>
+
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  const fmt = (val) => {
+    if (val >= 1e7) return `₹${(val/1e7).toFixed(2)} Cr`;
+    if (val >= 1e5) return `₹${(val/1e5).toFixed(2)} L`;
+    return `₹${Math.round(val).toLocaleString('en-IN')}`;
+  };
+  const fmtINR = val => `₹${Math.round(val).toLocaleString('en-IN')}`;
+  const fmtPct = val => `${val}%`;
+  const fmtYrs = val => `${val} yrs`;
+  const fmtMonthly = val => `₹${Number(val).toLocaleString('en-IN')}`;
+
+  const sliders = [
+    { id: 'monthly',     lblId: 'lbl-monthly',    fmt: fmtMonthly },
+    { id: 'startAge',    lblId: 'lbl-start',      fmt: fmtYrs },
+    { id: 'retireAge',   lblId: 'lbl-retire',     fmt: fmtYrs },
+    { id: 'rate',        lblId: 'lbl-rate',       fmt: v => `${v}%` },
+    { id: 'annuityPct',  lblId: 'lbl-annuityPct', fmt: fmtPct },
+    { id: 'annuityRate', lblId: 'lbl-annuityRate',fmt: v => `${v}%` },
+  ];
+
+  function compute() {
+    const monthly     = parseFloat($('monthly').value);
+    const startAge    = parseInt($('startAge').value);
+    const retireAge   = parseInt($('retireAge').value);
+    const rate        = parseFloat($('rate').value);
+    const annuityPct  = parseFloat($('annuityPct').value);
+    const annuityRate = parseFloat($('annuityRate').value);
+
+    const years  = Math.max(1, retireAge - startAge);
+    const months = years * 12;
+    const r      = rate / 100 / 12;
+
+    const corpus = r > 0
+      ? monthly * ((Math.pow(1 + r, months) - 1) / r) * (1 + r)
+      : monthly * months;
+
+    const totalInvested = monthly * months;
+    const totalGains    = corpus - totalInvested;
+    const annuityCorpus = corpus * (annuityPct / 100);
+    const lumpsum       = corpus - annuityCorpus;
+    const monthlyPension= (annuityCorpus * annuityRate) / 100 / 12;
+    const multiplier    = corpus / totalInvested;
+
+    $('res-corpus').textContent   = fmt(corpus);
+    $('res-years').textContent    = `After ${years} year${years>1?'s':''} of investing`;
+    $('res-invested').textContent = fmt(totalInvested);
+    $('res-gains').textContent    = fmt(totalGains);
+    $('res-lumpsum').textContent  = fmt(lumpsum);
+    $('res-pension').textContent  = fmtINR(monthlyPension);
+    $('res-multiplier').innerHTML = `Your money grows <strong>${multiplier.toFixed(1)}×</strong> — power of compounding over ${years} years`;
+
+    renderChart(years, monthly, r, corpus, startAge);
+  }
+
+  function renderChart(years, monthly, r, maxVal, startAge) {
+    const wrap = $('chart-wrap');
+    wrap.innerHTML = '';
+
+    const step = Math.max(1, Math.floor(years / 20));
+    const dataPoints = [];
+    for (let y = step; y <= years; y += step) {
+      const m = y * 12;
+      const val = r > 0
+        ? monthly * ((Math.pow(1 + r, m) - 1) / r) * (1 + r)
+        : monthly * m;
+      dataPoints.push({ year: startAge + y, value: val, invested: monthly * m });
+    }
+    if (dataPoints.length === 0 || dataPoints[dataPoints.length-1].year !== startAge + years) {
+      const m = years * 12;
+      const val = r > 0 ? monthly * ((Math.pow(1 + r, m) - 1) / r) * (1 + r) : monthly * m;
+      dataPoints.push({ year: startAge + years, value: val, invested: monthly * m });
+    }
+
+    const showLabelEvery = Math.ceil(dataPoints.length / 6);
+
+    dataPoints.forEach((d, i) => {
+      const group = document.createElement('div');
+      group.className = 'bar-group';
+      group.title = `Age ${d.year}: ${fmt(d.value)}`;
+
+      const corpusH = Math.max(2, (d.value / maxVal) * 100);
+      const investH = Math.max(1, (d.invested / maxVal) * 100);
+
+      const bInv = document.createElement('div');
+      bInv.className = 'bar-invested';
+      bInv.style.height = investH + '%';
+
+      const bCorp = document.createElement('div');
+      bCorp.className = 'bar-corpus';
+      bCorp.style.height = corpusH + '%';
+
+      group.appendChild(bInv);
+      group.appendChild(bCorp);
+
+      if (i % showLabelEvery === 0 || i === dataPoints.length - 1) {
+        const lbl = document.createElement('div');
+        lbl.className = 'bar-label';
+        lbl.textContent = d.year;
+        group.appendChild(lbl);
+      }
+
+      wrap.appendChild(group);
+    });
+  }
+
+  // Bind sliders
+  sliders.forEach(({ id, lblId, fmt: f }) => {
+    const el = $(id);
+    const lbl = $(lblId);
+    el.addEventListener('input', () => {
+      lbl.textContent = f(el.value);
+      // Enforce start < retire
+      if (id === 'startAge') {
+        const rEl = $('retireAge');
+        if (parseInt(el.value) >= parseInt(rEl.value)) {
+          rEl.value = parseInt(el.value) + 5;
+          $('lbl-retire').textContent = fmtYrs(rEl.value);
+        }
+      }
+      if (id === 'retireAge') {
+        const sEl = $('startAge');
+        if (parseInt(el.value) <= parseInt(sEl.value)) {
+          sEl.value = parseInt(el.value) - 5;
+          $('lbl-start').textContent = fmtYrs(sEl.value);
+        }
+      }
+      compute();
+    });
+  });
+
+  compute(); // initial render
+</script>
+</body>
+</html>
