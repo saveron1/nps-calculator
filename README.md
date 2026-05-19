@@ -13,7 +13,7 @@
 -->
 
 <p align="center">
-  <a href="https://YOUR-USERNAME.github.io/nps-calculator/" target="_blank">
+  <a href="https://saveron1.github.io/nps-calculator/" target="_blank">
     <img src="https://img.shields.io/badge/Open%20Full%20Calculator-→-f0a500?style=for-the-badge&labelColor=0d0b1a&color=f0a500" alt="Open Calculator" />
   </a>
 </p>
@@ -21,7 +21,7 @@
 > **👆 Click above to open the full interactive calculator**, or embed it below once GitHub Pages is live:
 
 ```
-https://YOUR-USERNAME.github.io/nps-calculator/
+https://saveron1.github.io/nps-calculator/
 ```
 
 ---
@@ -92,7 +92,7 @@ Where:
 
 ```bash
 # 1. Fork or clone this repo
-git clone https://github.com/YOUR-USERNAME/nps-calculator.git
+git clone https://github.com/saveron1/nps-calculator.git
 cd nps-calculator
 
 # 2. Push to GitHub
@@ -104,7 +104,7 @@ git push origin main
 # Go to: Settings → Pages → Source → main branch → / (root) → Save
 
 # 4. Your calculator is live at:
-# https://YOUR-USERNAME.github.io/nps-calculator/
+# https://saveron1.github.io/nps-calculator/
 ```
 
 ### Option 2: Netlify (Drag & Drop)
@@ -169,5 +169,5 @@ MIT License — free to use, modify, and distribute.
 
 <p align="center">
   Made with ❤️ for Indian investors &nbsp;|&nbsp;
-  <a href="https://YOUR-USERNAME.github.io/nps-calculator/">🚀 Live Demo</a>
+  <a href="https://saveron1.github.io/nps-calculator/">🚀 Live Demo</a>
 </p>
